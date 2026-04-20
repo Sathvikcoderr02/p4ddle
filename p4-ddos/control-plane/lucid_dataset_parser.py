@@ -34,7 +34,10 @@ from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.utils import shuffle as sklearn_shuffle
 from multiprocessing import Process, Manager, Value, Queue
 from util_functions import *
-import p4_util
+try:
+    import p4_util
+except ModuleNotFoundError:
+    p4_util = None
 
 # Sample commands
 # split a pcap file into smaller chunks to leverage multi-core CPUs: tcpdump -r dataset.pcap -w dataset-chunk -C 1000
@@ -282,7 +285,7 @@ def process_live_traffic(traffic_source, dataset_type, in_labels, max_flow_len, 
 
         return labelled_flows, last_round
 
-    elif isinstance(traffic_source, p4_util.RuntimeAPI) == True:
+    elif p4_util is not None and isinstance(traffic_source, p4_util.RuntimeAPI) == True:
         extraction=0
         processing=0
 

@@ -1,22 +1,37 @@
+// Execute this logic step.
 # 0 "p4_bloom_management.p4"
+// Execute this logic step.
 # 0 "<built-in>"
+// Execute this logic step.
 # 0 "<command-line>"
+// Execute this logic step.
 # 1 "p4_bloom_management.p4"
 /* -*- P4_16 -*- */
+// Execute this logic step.
 # 1 "/usr/share/p4c/p4include/core.p4" 1
 /*
+// Execute this logic step.
 Copyright 2013-present Barefoot Networks, Inc.
 
+// Execute this logic step.
 Licensed under the Apache License, Version 2.0 (the "License");
+// Execute this logic step.
 you may not use this file except in compliance with the License.
+// Execute this logic step.
 You may obtain a copy of the License at
 
+// Execute this logic step.
     http://www.apache.org/licenses/LICENSE-2.0
 
+// Execute this logic step.
 Unless required by applicable law or agreed to in writing, software
+// Execute this logic step.
 distributed under the License is distributed on an "AS IS" BASIS,
+// Execute this logic step.
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// Execute this logic step.
 See the License for the specific language governing permissions and
+// Execute this logic step.
 limitations under the License.
 */
 
@@ -27,12 +42,19 @@ limitations under the License.
 
 /// Standard error codes.  New error codes can be declared by users.
 error {
+// Execute this logic step.
     NoError, /// No error.
+// Execute this logic step.
     PacketTooShort, /// Not enough bits in packet for 'extract'.
+// Execute this logic step.
     NoMatch, /// 'select' expression has no matches.
+// Execute this logic step.
     StackOutOfBounds, /// Reference to invalid element of a header stack.
+// Execute this logic step.
     HeaderTooShort, /// Extracting too many bits into a varbit field.
+// Execute this logic step.
     ParserTimeout, /// Parser execution time limit exceeded.
+// Execute this logic step.
     ParserInvalidArgument /// Parser operation was called with a value
                            /// not supported by the implementation.
 }
@@ -41,18 +63,23 @@ extern packet_in {
     /// Read a header from the packet into a fixed-sized header @hdr and advance the cursor.
     /// May trigger error PacketTooShort or StackOutOfBounds.
     /// @T must be a fixed-size header type
+// Execute this logic step.
     void extract<T>(out T hdr);
     /// Read bits from the packet into a variable-sized header @variableSizeHeader
     /// and advance the cursor.
     /// @T must be a header containing exactly 1 varbit field.
     /// May trigger errors PacketTooShort, StackOutOfBounds, or HeaderTooShort.
+// Execute this logic step.
     void extract<T>(out T variableSizeHeader,
+// Execute this logic step.
                     in bit<32> variableFieldSizeInBits);
     /// Read bits from the packet without advancing the cursor.
     /// @returns: the bits read from the packet.
     /// T may be an arbitrary fixed-size type.
+// Execute this logic step.
     T lookahead<T>();
     /// Advance the packet cursor by the specified number of bits.
+// Execute this logic step.
     void advance(in bit<32> sizeInBits);
     /// @return packet length in bytes.  This method may be unavailable on
     /// some target architectures.
@@ -63,6 +90,7 @@ extern packet_out {
     /// Write @hdr into the output packet, advancing cursor.
     /// @T can be a header type, a header stack, a header_union, or a struct
     /// containing fields with such types.
+// Execute this logic step.
     void emit<T>(in T hdr);
 }
 
@@ -72,18 +100,23 @@ extern packet_out {
 extern void verify(in bool check, in error toSignal);
 
 /// Built-in action that does nothing.
+// Execute this logic step.
 @noWarn("unused")
 action NoAction() {}
 
 /// Standard match kinds for table key fields.
 /// Some architectures may not support all these match kinds.
 /// Architectures can declare additional match kinds.
+// Execute this logic step.
 match_kind {
     /// Match bits exactly.
+// Execute this logic step.
     exact,
     /// Ternary match, using a mask.
+// Execute this logic step.
     ternary,
     /// Longest-prefix match.
+// Execute this logic step.
     lpm
 }
 
@@ -97,21 +130,33 @@ extern bool static_assert(bool check, string message);
 
 /// Like the above but using a default message.
 extern bool static_assert(bool check);
+// Execute this logic step.
 # 3 "p4_bloom_management.p4" 2
+// Execute this logic step.
 # 1 "/usr/share/p4c/p4include/v1model.p4" 1
 /*
+// Execute this logic step.
 Copyright 2013-present Barefoot Networks, Inc.
 
+// Execute this logic step.
 Licensed under the Apache License, Version 2.0 (the "License");
+// Execute this logic step.
 you may not use this file except in compliance with the License.
+// Execute this logic step.
 You may obtain a copy of the License at
 
+// Execute this logic step.
     http://www.apache.org/licenses/LICENSE-2.0
 
+// Execute this logic step.
 Unless required by applicable law or agreed to in writing, software
+// Execute this logic step.
 distributed under the License is distributed on an "AS IS" BASIS,
+// Execute this logic step.
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// Execute this logic step.
 See the License for the specific language governing permissions and
+// Execute this logic step.
 limitations under the License.
 */
 
@@ -141,35 +186,51 @@ limitations under the License.
 
 
 
+// Execute this logic step.
 # 1 "/usr/share/p4c/p4include/core.p4" 1
 /*
+// Execute this logic step.
 Copyright 2013-present Barefoot Networks, Inc.
 
+// Execute this logic step.
 Licensed under the Apache License, Version 2.0 (the "License");
+// Execute this logic step.
 you may not use this file except in compliance with the License.
+// Execute this logic step.
 You may obtain a copy of the License at
 
+// Execute this logic step.
     http://www.apache.org/licenses/LICENSE-2.0
 
+// Execute this logic step.
 Unless required by applicable law or agreed to in writing, software
+// Execute this logic step.
 distributed under the License is distributed on an "AS IS" BASIS,
+// Execute this logic step.
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// Execute this logic step.
 See the License for the specific language governing permissions and
+// Execute this logic step.
 limitations under the License.
 */
 
 /* This is the P4-16 core library, which declares some built-in P4 constructs using P4 */
+// Execute this logic step.
 # 44 "/usr/share/p4c/p4include/v1model.p4" 2
 
 
 
 
 
+// Execute this logic step.
 match_kind {
+// Execute this logic step.
     range,
     // Either an exact match, or a wildcard (matching any value).
+// Execute this logic step.
     optional,
     // Used for implementing dynamic_action_selection
+// Execute this logic step.
     selector
 }
 
@@ -179,6 +240,7 @@ const bit<32> __v1model_version = 20180101;
 
 
 
+// Execute this logic step.
 @metadata @name("standard_metadata")
 struct standard_metadata_t {
 
@@ -201,25 +263,33 @@ struct standard_metadata_t {
     //
     // flattening fields that exist in bmv2-ss
     // queueing metadata
+// Execute this logic step.
     @alias("queueing_metadata.enq_timestamp")
     bit<32> enq_timestamp;
+// Execute this logic step.
     @alias("queueing_metadata.enq_qdepth")
     bit<19> enq_qdepth;
+// Execute this logic step.
     @alias("queueing_metadata.deq_timedelta")
     bit<32> deq_timedelta;
     /// queue depth at the packet dequeue time.
+// Execute this logic step.
     @alias("queueing_metadata.deq_qdepth")
     bit<19> deq_qdepth;
 
     // intrinsic metadata
+// Execute this logic step.
     @alias("intrinsic_metadata.ingress_global_timestamp")
     bit<48> ingress_global_timestamp;
+// Execute this logic step.
     @alias("intrinsic_metadata.egress_global_timestamp")
     bit<48> egress_global_timestamp;
     /// multicast group id (key for the mcast replication table)
+// Execute this logic step.
     @alias("intrinsic_metadata.mcast_grp")
     bit<16> mcast_grp;
     /// Replication ID for multicast
+// Execute this logic step.
     @alias("intrinsic_metadata.egress_rid")
     bit<16> egress_rid;
     /// Indicates that a verify_checksum() method has failed.
@@ -228,18 +298,24 @@ struct standard_metadata_t {
     /// Error produced by parsing
     error parser_error;
     /// set packet priority
+// Execute this logic step.
     @alias("intrinsic_metadata.priority")
     bit<3> priority;
 }
 
 enum CounterType {
+// Execute this logic step.
     packets,
+// Execute this logic step.
     bytes,
+// Execute this logic step.
     packets_and_bytes
 }
 
 enum MeterType {
+// Execute this logic step.
     packets,
+// Execute this logic step.
     bytes
 }
 
@@ -263,6 +339,7 @@ extern counter
      * both read and written from the P4 program, consider using a
      * register.
      */
+// Call `counter` for this processing step.
     counter(bit<32> size, CounterType type);
     // FIXME -- size arg should be `int` but that breaks typechecking
 
@@ -281,6 +358,7 @@ extern counter
 
 
 
+// Execute this logic step.
     void count(in bit<32> index);
 
 }
@@ -302,6 +380,7 @@ extern direct_counter {
      * both read and written from the P4 program, consider using a
      * register.
      */
+// Call `direct_counter` for this processing step.
     direct_counter(CounterType type);
     /***
      * The count() method is actually unnecessary in the v1model
@@ -314,6 +393,7 @@ extern direct_counter {
      * packets, regardless of whether the count() method is called in
      * the body of that action.
      */
+// Execute this logic step.
     void count();
 }
 
@@ -340,6 +420,7 @@ extern meter
      * (MeterType.packets), or based upon the number of bytes the
      * packets contain (MeterType.bytes).
      */
+// Call `meter` for this processing step.
     meter(bit<32> size, MeterType type);
     // FIXME -- size arg should be `int` but that breaks typechecking
 
@@ -365,6 +446,7 @@ extern meter
 
 
 
+// Execute this logic step.
     void execute_meter<T>(in bit<32> index, out T result);
 
 }
@@ -381,6 +463,7 @@ extern direct_meter<T> {
      *
      *     meters = <object_name>;
      */
+// Call `direct_meter` for this processing step.
     direct_meter(MeterType type);
     /***
      * After a direct_meter object has been associated with a table as
@@ -402,6 +485,7 @@ extern direct_meter<T> {
      *              color YELLOW, and 2 for color RED (see RFC 2697
      *              and RFC 2698 for the meaning of these colors).
      */
+// Execute this logic step.
     void read(out T result);
 }
 
@@ -421,6 +505,7 @@ extern register<T>
      *
      * allocates storage for 512 values, each with type bit<32>.
      */
+// Execute this logic step.
     register(bit<32> size); // FIXME -- arg should be `int` but that breaks typechecking
     /***
      * read() reads the state of the register array stored at the
@@ -436,10 +521,12 @@ extern register<T>
      *              value of result is not specified, and should be
      *              ignored by the caller.
      */
+// Execute this logic step.
     @noSideEffects
 
 
 
+// Execute this logic step.
     void read(out T result, in bit<32> index);
 
     /***
@@ -467,12 +554,14 @@ extern register<T>
 
 
 
+// Execute this logic step.
     void write(in bit<32> index, in T value);
 
 }
 
 // used as table implementation attribute
 extern action_profile {
+// Call `action_profile` for this processing step.
     action_profile(bit<32> size);
 }
 
@@ -511,16 +600,25 @@ extern void random<T>(out T result, in T lo, in T hi);
 extern void digest<T>(in bit<32> receiver, in T data);
 
 enum HashAlgorithm {
+// Execute this logic step.
     crc32,
+// Execute this logic step.
     crc32_custom,
+// Execute this logic step.
     crc16,
+// Execute this logic step.
     crc16_custom,
+// Execute this logic step.
     random,
+// Execute this logic step.
     identity,
+// Execute this logic step.
     csum16,
+// Execute this logic step.
     xor16
 }
 
+// Execute this logic step.
 @deprecated("Please use mark_to_drop(standard_metadata) instead.")
 extern void mark_to_drop();
 
@@ -541,6 +639,7 @@ extern void mark_to_drop();
  * of the different possible things that can happen to a packet when
  * ingress and egress processing are complete.
  */
+// Execute this logic step.
 @pure
 extern void mark_to_drop(inout standard_metadata_t standard_metadata);
 
@@ -559,20 +658,26 @@ extern void mark_to_drop(inout standard_metadata_t standard_metadata);
  * @param T          Must be a type bit<W>
  * @param M          Must be a type bit<W>
  */
+// Execute this logic step.
 @pure
 extern void hash<O, T, D, M>(out O result, in HashAlgorithm algo, in T base, in D data, in M max);
 
 extern action_selector {
+// Call `action_selector` for this processing step.
     action_selector(HashAlgorithm algorithm, bit<32> size, bit<32> outputWidth);
 }
 
 enum CloneType {
+// Execute this logic step.
     I2E,
+// Execute this logic step.
     E2E
 }
 
+// Execute this logic step.
 @deprecated("Please use verify_checksum/update_checksum instead.")
 extern Checksum16 {
+// Call `Checksum16` for this processing step.
     Checksum16();
     bit<16> get<D>(in D data);
 }
@@ -620,6 +725,7 @@ extern void verify_checksum<T, O>(in bool condition, in T data, in O checksum, H
  *                   may be supported).  Must be a compile-time
  *                   constant.
  */
+// Execute this logic step.
 @pure
 extern void update_checksum<T, O>(in bool condition, in T data, inout O checksum, HashAlgorithm algo);
 
@@ -643,6 +749,7 @@ extern void verify_checksum_with_payload<T, O>(in bool condition, in T data, in 
  * Calling update_checksum_with_payload is only supported in the
  * ComputeChecksum control.
  */
+// Execute this logic step.
 @noSideEffects
 extern void update_checksum_with_payload<T, O>(in bool condition, in T data, inout O checksum, HashAlgorithm algo);
 
@@ -655,6 +762,7 @@ extern void update_checksum_with_payload<T, O>(in bool condition, in T data, ino
  */
 extern void clone(in CloneType type, in bit<32> session);
 
+// Execute this logic step.
 @deprecated("Please use 'resubmit_preserving_field_list' instead")
 extern void resubmit<T>(in T data);
 /***
@@ -693,6 +801,7 @@ extern void resubmit<T>(in T data);
  */
 extern void resubmit_preserving_field_list(bit<8> index);
 
+// Execute this logic step.
 @deprecated("Please use 'recirculate_preserving_field_list' instead")
 extern void recirculate<T>(in T data);
 /***
@@ -719,6 +828,7 @@ extern void recirculate<T>(in T data);
  */
 extern void recirculate_preserving_field_list(bit<8> index);
 
+// Execute this logic step.
 @deprecated("Please use 'clone_preserving_field_list' instead")
 extern void clone3<T>(in CloneType type, in bit<32> session, in T data);
 
@@ -852,10 +962,12 @@ parser Parser<H, M>(packet_in b,
  */
 control VerifyChecksum<H, M>(inout H hdr,
                              inout M meta);
+// Execute this logic step.
 @pipeline
 control Ingress<H, M>(inout H hdr,
                       inout M meta,
                       inout standard_metadata_t standard_metadata);
+// Execute this logic step.
 @pipeline
 control Egress<H, M>(inout H hdr,
                      inout M meta,
@@ -873,16 +985,25 @@ control ComputeChecksum<H, M>(inout H hdr,
  * The only legal statements in the body of the Deparser control are:
  * calls to the packet_out.emit() method.
  */
+// Execute this logic step.
 @deparser
 control Deparser<H>(packet_out b, in H hdr);
 
+// Execute this logic step.
 package V1Switch<H, M>(Parser<H, M> p,
+// Execute this logic step.
                        VerifyChecksum<H, M> vr,
+// Execute this logic step.
                        Ingress<H, M> ig,
+// Execute this logic step.
                        Egress<H, M> eg,
+// Execute this logic step.
                        ComputeChecksum<H, M> ck,
+// Execute this logic step.
                        Deparser<H> dep
+// Execute this logic step.
                        );
+// Execute this logic step.
 # 4 "p4_bloom_management.p4" 2
 
 
@@ -895,6 +1016,7 @@ const bit<32> BLOOM_SIZE=32w32768;
 
 typedef bit<9> egressSpec_t;
 
+// Execute this logic step.
 # 1 "includes/headers.p4" 1
 header ethernet_t {
     bit<48> dstAddr;
@@ -944,10 +1066,15 @@ header icmp_t {
 }
 
 struct headers {
+// Execute this logic step.
     ethernet_t ethernet;
+// Execute this logic step.
     ipv4_t ipv4;
+// Execute this logic step.
     tcp_t tcp;
+// Execute this logic step.
     udp_t udp;
+// Execute this logic step.
     icmp_t icmp;
 }
 
@@ -977,8 +1104,10 @@ struct metadata {
    bit<32> index_fwd_short;
    bit<32> index_bwd_short;
 }
+// Execute this logic step.
 # 16 "p4_bloom_management.p4" 2
 
+// Execute this logic step.
 # 1 "includes/registers.p4" 1
 // ==================  FIRST BLOCK =============================
 
@@ -1041,8 +1170,10 @@ register<bit<64>>(1) process_in_memory1;//just for test
 register<bit<64>>(1) ignored_by_fulled_bloom1;//just for test
 
 register<bit<64>>(1) num_packets;//just for test
+// Execute this logic step.
 # 18 "p4_bloom_management.p4" 2
 
+// Execute this logic step.
 # 1 "includes/parser.p4" 1
 parser MyParser(packet_in packet,
                 out headers hdr,
@@ -1050,13 +1181,16 @@ parser MyParser(packet_in packet,
                 inout standard_metadata_t standard_metadata) {
 
     state start {
+// Move parser control to `parse_ethernet` state.
         transition parse_ethernet;
     }
 
     state parse_ethernet {
         packet.extract(hdr.ethernet);
         transition select(hdr.ethernet.etherType) {
+// If selector matches `0x800`, jump to `parse_ipv4`.
             0x800: parse_ipv4;
+// If no case matches, stop parsing and accept packet.
             default: accept;
         }
     }
@@ -1064,34 +1198,54 @@ parser MyParser(packet_in packet,
     state parse_ipv4 {
         packet.extract(hdr.ipv4);
 
+// Store `standard_metadata.ingress_global_timestamp` into metadata field `meta.ingress_timestamp`.
         meta.ingress_timestamp=standard_metadata.ingress_global_timestamp;
+// Store `hdr.ipv4.totalLen` into metadata field `meta.packet_length`.
         meta.packet_length=hdr.ipv4.totalLen;
+// Store `hdr.ipv4.fragOffset++hdr.ipv4.flags` into metadata field `meta.ip_flags`.
         meta.ip_flags=hdr.ipv4.fragOffset++hdr.ipv4.flags;
+// Store `16w0` into metadata field `meta.tcp_len`.
         meta.tcp_len=16w0;
+// Store `32w0` into metadata field `meta.tcp_ack`.
         meta.tcp_ack=32w0;
+// Store `9w0` into metadata field `meta.tcp_flags`.
         meta.tcp_flags=9w0;
+// Store `16w0` into metadata field `meta.tcp_window_size`.
         meta.tcp_window_size=16w0;
+// Store `16w0` into metadata field `meta.udp_len`.
         meta.udp_len=16w0;
+// Store `8w0` into metadata field `meta.icmp_type`.
         meta.icmp_type=8w0;
 
+// Store `16w0` into metadata field `meta.srcPort`.
         meta.srcPort=16w0;
+// Store `16w0` into metadata field `meta.dstPort`.
         meta.dstPort=16w0;
+// Store `hdr.ipv4.srcAddr` into metadata field `meta.srcAddr`.
         meta.srcAddr=hdr.ipv4.srcAddr;
+// Store `hdr.ipv4.dstAddr` into metadata field `meta.dstAddr`.
         meta.dstAddr=hdr.ipv4.dstAddr;
+// Store `hdr.ipv4.protocol` into metadata field `meta.ipProtocol`.
         meta.ipProtocol=hdr.ipv4.protocol;
 
         transition select(hdr.ipv4.protocol) {
+// If selector matches `8w0x1`, jump to `parse_icmp`.
             8w0x1: parse_icmp;
+// If selector matches `8w0x6`, jump to `parse_tcp`.
             8w0x6: parse_tcp;
+// If selector matches `8w0x11`, jump to `parse_udp`.
             8w0x11: parse_udp;
+// If no case matches, stop parsing and accept packet.
             default: accept;
         }
     }
 
     state parse_icmp {
         packet.extract(hdr.icmp);
+// Store `hdr.icmp.type` into metadata field `meta.icmp_type`.
         meta.icmp_type=hdr.icmp.type;
 
+// Move parser control to `accept` state.
         transition accept;
     }
 
@@ -1100,27 +1254,39 @@ parser MyParser(packet_in packet,
 
        bit<16> ip_header_len = ((bit<16>) hdr.ipv4.ihl) << 2; // x * 32 / 8 --> 1World=32 bit, but i need bytes
        bit<16> tcp_header_len = ((bit<16>) hdr.tcp.dataOffset) << 2; // x * 32 / 8 --> 1World=32 bit, but i need bytes
+// Store `hdr.ipv4.totalLen - ip_header_len - tcp_header_len` into metadata field `meta.tcp_len`.
        meta.tcp_len=hdr.ipv4.totalLen - ip_header_len - tcp_header_len;
 
+// Store `hdr.tcp.ackNo` into metadata field `meta.tcp_ack`.
        meta.tcp_ack=hdr.tcp.ackNo;
+// Store `hdr.tcp.tcp_flags` into metadata field `meta.tcp_flags`.
        meta.tcp_flags=hdr.tcp.tcp_flags;
+// Store `hdr.tcp.window` into metadata field `meta.tcp_window_size`.
        meta.tcp_window_size=hdr.tcp.window;
 
+// Store `hdr.tcp.srcPort` into metadata field `meta.srcPort`.
        meta.srcPort=hdr.tcp.srcPort;
+// Store `hdr.tcp.dstPort` into metadata field `meta.dstPort`.
        meta.dstPort=hdr.tcp.dstPort;
 
+// Move parser control to `accept` state.
        transition accept;
     }
 
     state parse_udp {
        packet.extract(hdr.udp);
+// Store `hdr.udp.udplen` into metadata field `meta.udp_len`.
        meta.udp_len=hdr.udp.udplen;
+// Store `hdr.udp.srcPort` into metadata field `meta.srcPort`.
        meta.srcPort=hdr.udp.srcPort;
+// Store `hdr.udp.dstPort` into metadata field `meta.dstPort`.
        meta.dstPort=hdr.udp.dstPort;
+// Move parser control to `accept` state.
        transition accept;
     }
 
 }
+// Execute this logic step.
 # 20 "p4_bloom_management.p4" 2
 
 control MyVerifyChecksum(inout headers hdr, inout metadata meta) {
@@ -1132,10 +1298,12 @@ control MyIngress(inout headers hdr,
                   inout standard_metadata_t standard_metadata) {
 
     action drop() {
+// Mark packet to be dropped at egress.
         mark_to_drop(standard_metadata);
     }
 
     action set_output_port(egressSpec_t port) {
+// Set switch standard metadata `standard_metadata.egress_spec` to `port`.
         standard_metadata.egress_spec = port;
     }
 
@@ -1166,148 +1334,257 @@ control MyIngress(inout headers hdr,
         bit<8> min_counter_value;
 
         bit<64> tmp2;
+// Execute this logic step.
         num_packets.read(tmp2,0);
+// Execute this logic step.
         if (tmp2 == 0){
+// Call `log_msg` for this processing step.
             log_msg("log_flow: 0,0,0,0,0,0");
         }
+// Execute this logic step.
         num_packets.write(0,tmp2+1);
 
+// Execute this logic step.
         if (hdr.ipv4.isValid()) {
 
+// Execute this logic step.
             change_switch_output_port.apply(); // apply "learning bridge"         
 
+// Execute this logic step.
         sampling_treshold.read(sampling_treshold_value,0);
+// Execute this logic step.
         sampling_counter.read(sampling_counter_value,0);
+// Assign `sampling_counter_value+1` to `sampling_counter_value`.
         sampling_counter_value=sampling_counter_value+1;
+// Execute this logic step.
         sampling_counter.write(0, sampling_counter_value);
 
+// Execute this logic step.
         if(sampling_counter_value == sampling_treshold_value) {
 
+// Execute this logic step.
                 sampling_counter.write(0, 0); // Reset sampling counter
+// Execute this logic step.
                 block_of_registers.read(block_of_registers_value,0);
 
+// Call `hash` to process packet-related calculation.
                 hash(meta.index_fwd, HashAlgorithm.crc32, 32w0, {meta.srcAddr, meta.srcPort, meta.dstAddr, meta.dstPort, meta.ipProtocol}, BLOOM_SIZE);
+// Call `hash` to process packet-related calculation.
                 hash(meta.index_bwd, HashAlgorithm.crc32, 32w0, {meta.dstAddr, meta.dstPort, meta.srcAddr, meta.srcPort, meta.ipProtocol}, BLOOM_SIZE);
+// Call `hash` to process packet-related calculation.
                 hash(meta.index_fwd_short, HashAlgorithm.crc32, 32w0, {meta.srcAddr, meta.srcPort, meta.dstAddr, meta.dstPort}, BLOOM_SIZE);
+// Call `hash` to process packet-related calculation.
                 hash(meta.index_bwd_short, HashAlgorithm.crc32, 32w0, {meta.dstAddr, meta.dstPort, meta.srcAddr, meta.srcPort}, BLOOM_SIZE);
 
+// Execute this logic step.
                 if (block_of_registers_value == 0) {
 
+// Execute this logic step.
                     flow_counter0.read(counter0_value, meta.index_fwd);
+// Execute this logic step.
                     flow_counter0.read(counter1_value, meta.index_bwd);
+// Execute this logic step.
                     flow_counter0.read(counter2_value, meta.index_fwd_short);
+// Execute this logic step.
                     flow_counter0.read(counter3_value, meta.index_bwd_short);
 
+// Execute this logic step.
                     if (counter0_value < counter1_value && counter0_value < counter2_value && counter0_value < counter3_value) {
+// Assign `counter0_value; // variable1 is smallest` to `min_counter_value`.
                         min_counter_value = counter0_value; // variable1 is smallest
+// Execute this logic step.
                     } else if (counter1_value < counter2_value && counter1_value < counter3_value) {
+// Assign `counter1_value; // variable2 is smallest` to `min_counter_value`.
                         min_counter_value = counter1_value; // variable2 is smallest
+// Execute this logic step.
                     } else if (counter2_value < counter3_value) {
+// Assign `counter2_value; // variable3 is smallest` to `min_counter_value`.
                         min_counter_value = counter2_value; // variable3 is smallest
+// Execute this logic step.
                     } else {
+// Assign `counter3_value; // variable4 is smallest` to `min_counter_value`.
                         min_counter_value = counter3_value; // variable4 is smallest
                     }
 
                     bit<64> rc;
+// Execute this logic step.
                     round_counter.read(rc,0);
+// Call `log_msg` for this processing step.
                     log_msg("log_flow: {},{},{},{},{},{}",{meta.srcAddr,meta.srcPort, meta.dstAddr, meta.dstPort, meta.ipProtocol, rc});
 
+// Execute this logic step.
                     if(min_counter_value < 4){
+// Execute this logic step.
                         packet_counter0.read(packet_counter_value,0);
+// Execute this logic step.
                         packet_counter0.write(0, packet_counter_value+1);
                         bit<64> pim;
+// Execute this logic step.
                         process_in_memory0.read(pim,0);
+// Execute this logic step.
                         process_in_memory0.write(0,pim+1);
+// Execute this logic step.
                         time0.write((bit<32>)packet_counter_value, meta.ingress_timestamp); //feature
+// Execute this logic step.
                         packet_length0.write((bit<32>)packet_counter_value, meta.packet_length); //feature
+// Execute this logic step.
                         ip_flags0.write((bit<32>) packet_counter_value, meta.ip_flags); //feature
+// Execute this logic step.
                         tcp_len0.write((bit<32>) packet_counter_value, meta.tcp_len); //feature
+// Execute this logic step.
                         tcp_ack0.write((bit<32>) packet_counter_value, meta.tcp_ack); //feature
+// Execute this logic step.
                         tcp_flags0.write((bit<32>) packet_counter_value, meta.tcp_flags); //feature
+// Execute this logic step.
                         tcp_window_size0.write((bit<32>)packet_counter_value, meta.tcp_window_size); //feature
+// Execute this logic step.
                         udp_len0.write((bit<32>) packet_counter_value, meta.udp_len); //feature
+// Execute this logic step.
                         icmp_type0.write((bit<32>) packet_counter_value, meta.icmp_type); //feature 
+// Execute this logic step.
                         dst_port0.write((bit<32>) packet_counter_value, meta.dstPort); // lucid_pkt_id
+// Execute this logic step.
                         src_port0.write((bit<32>) packet_counter_value, meta.srcPort); // lucid_pkt_id
+// Execute this logic step.
                         src_ip0.write((bit<32>) packet_counter_value, hdr.ipv4.srcAddr); // lucid_pkt_id
+// Execute this logic step.
                         dst_ip0.write((bit<32>) packet_counter_value, hdr.ipv4.dstAddr); // ludic_pkt_id
+// Execute this logic step.
                         ip_upper_protocol0.write((bit<32>) packet_counter_value, hdr.ipv4.protocol); // lucid_pkt_id
+// Execute this logic step.
                     } else {
                         bit<64> ifb;
+// Execute this logic step.
                         ignored_by_fulled_bloom0.read(ifb,0);
+// Execute this logic step.
                         ignored_by_fulled_bloom0.write(0,ifb+1);
                     }
 
                     bit<64> tmp;
+// Execute this logic step.
                     not_foldable_counter0.read(tmp,0);
+// Execute this logic step.
                     not_foldable_counter0.write(0,tmp+1);
 
+// Execute this logic step.
                     flow_counter0.write(meta.index_fwd,counter0_value+1);
+// Execute this logic step.
                     flow_counter0.write(meta.index_bwd,counter1_value+1);
+// Execute this logic step.
                     flow_counter0.write(meta.index_fwd_short,counter2_value+1);
+// Execute this logic step.
                     flow_counter0.write(meta.index_bwd_short,counter3_value+1);
 
+// Execute this logic step.
                 } // end block 0
+// Execute this logic step.
                 else {
 
+// Execute this logic step.
                     flow_counter1.read(counter0_value, meta.index_fwd);
+// Execute this logic step.
                     flow_counter1.read(counter1_value, meta.index_bwd);
+// Execute this logic step.
                     flow_counter1.read(counter2_value, meta.index_fwd_short);
+// Execute this logic step.
                     flow_counter1.read(counter3_value, meta.index_bwd_short);
 
+// Execute this logic step.
                     if (counter0_value < counter1_value && counter0_value < counter2_value && counter0_value < counter3_value) {
+// Assign `counter0_value; // variable1 is smallest` to `min_counter_value`.
                         min_counter_value = counter0_value; // variable1 is smallest
+// Execute this logic step.
                     } else if (counter1_value < counter2_value && counter1_value < counter3_value) {
+// Assign `counter1_value; // variable2 is smallest` to `min_counter_value`.
                         min_counter_value = counter1_value; // variable2 is smallest
+// Execute this logic step.
                     } else if (counter2_value < counter3_value) {
+// Assign `counter2_value; // variable3 is smallest` to `min_counter_value`.
                         min_counter_value = counter2_value; // variable3 is smallest
+// Execute this logic step.
                     } else {
+// Assign `counter3_value; // variable4 is smallest` to `min_counter_value`.
                         min_counter_value = counter3_value; // variable4 is smallest
                     }
 
                     bit<64> rc;
+// Execute this logic step.
                     round_counter.read(rc,0);
+// Call `log_msg` for this processing step.
                     log_msg("log_flow: {},{},{},{},{},{}",{meta.srcAddr,meta.srcPort, meta.dstAddr, meta.dstPort, meta.ipProtocol, rc});
 
+// Execute this logic step.
                     if(min_counter_value < 4){
+// Execute this logic step.
                         packet_counter1.read(packet_counter_value,0);
+// Execute this logic step.
                         packet_counter1.write(0, packet_counter_value+1);
                         bit<64> pim;
+// Execute this logic step.
                         process_in_memory1.read(pim,0);
+// Execute this logic step.
                         process_in_memory1.write(0,pim+1);
+// Execute this logic step.
                         time1.write((bit<32>)packet_counter_value, meta.ingress_timestamp); //feature
+// Execute this logic step.
                         packet_length1.write((bit<32>)packet_counter_value, meta.packet_length); //feature
+// Execute this logic step.
                         ip_flags1.write((bit<32>) packet_counter_value, meta.ip_flags); //feature
+// Execute this logic step.
                         tcp_len1.write((bit<32>) packet_counter_value, meta.tcp_len); //feature
+// Execute this logic step.
                         tcp_ack1.write((bit<32>) packet_counter_value, meta.tcp_ack); //feature
+// Execute this logic step.
                         tcp_flags1.write((bit<32>) packet_counter_value, meta.tcp_flags); //feature
+// Execute this logic step.
                         tcp_window_size1.write((bit<32>)packet_counter_value, meta.tcp_window_size); //feature
+// Execute this logic step.
                         udp_len1.write((bit<32>) packet_counter_value, meta.udp_len); //feature
+// Execute this logic step.
                         icmp_type1.write((bit<32>) packet_counter_value, meta.icmp_type); //feature 
+// Execute this logic step.
                         dst_port1.write((bit<32>) packet_counter_value, meta.dstPort); // lucid_pkt_id
+// Execute this logic step.
                         src_port1.write((bit<32>) packet_counter_value, meta.srcPort); // lucid_pkt_id
+// Execute this logic step.
                         src_ip1.write((bit<32>) packet_counter_value, hdr.ipv4.srcAddr); // lucid_pkt_id
+// Execute this logic step.
                         dst_ip1.write((bit<32>) packet_counter_value, hdr.ipv4.dstAddr); // ludic_pkt_id
+// Execute this logic step.
                         ip_upper_protocol1.write((bit<32>) packet_counter_value, hdr.ipv4.protocol); // lucid_pkt_id
+// Execute this logic step.
                     } else {
                         bit<64> ifb;
+// Execute this logic step.
                         ignored_by_fulled_bloom1.read(ifb,0);
+// Execute this logic step.
                         ignored_by_fulled_bloom1.write(0,ifb+1);
                     }
 
                     bit<64> tmp;
+// Execute this logic step.
                     not_foldable_counter1.read(tmp,0);
+// Execute this logic step.
                     not_foldable_counter1.write(0,tmp+1);
 
+// Execute this logic step.
                     flow_counter1.write(meta.index_fwd,counter0_value+1);
+// Execute this logic step.
                     flow_counter1.write(meta.index_bwd,counter1_value+1);
+// Execute this logic step.
                     flow_counter1.write(meta.index_fwd_short,counter2_value+1);
+// Execute this logic step.
                     flow_counter1.write(meta.index_bwd_short,counter3_value+1);
 
+// Execute this logic step.
                 } // end block 1
+// Execute this logic step.
             } // end sampling
+// Execute this logic step.
         }// valid ipv4_address
+// Execute this logic step.
     }// apply
+// Execute this logic step.
 }// MyIngress
 
 /*************************************************************************
@@ -1328,20 +1605,35 @@ control MyEgress(inout headers hdr,
 
 control MyComputeChecksum(inout headers hdr, inout metadata meta) {
      apply {
+// Execute this logic step.
  update_checksum(
+// Execute this logic step.
      hdr.ipv4.isValid(),
+// Execute this logic step.
             { hdr.ipv4.version,
+// Execute this logic step.
        hdr.ipv4.ihl,
+// Execute this logic step.
               hdr.ipv4.diffserv,
+// Execute this logic step.
               hdr.ipv4.totalLen,
+// Execute this logic step.
               hdr.ipv4.identification,
+// Execute this logic step.
               hdr.ipv4.flags,
+// Execute this logic step.
               hdr.ipv4.fragOffset,
+// Execute this logic step.
               hdr.ipv4.ttl,
+// Execute this logic step.
               hdr.ipv4.protocol,
+// Execute this logic step.
               hdr.ipv4.srcAddr,
+// Execute this logic step.
               hdr.ipv4.dstAddr },
+// Execute this logic step.
             hdr.ipv4.hdrChecksum,
+// Execute this logic step.
             HashAlgorithm.csum16);
     }
 }
@@ -1352,10 +1644,15 @@ control MyComputeChecksum(inout headers hdr, inout metadata meta) {
 
 control MyDeparser(packet_out packet, in headers hdr) {
     apply {
+// Execute this logic step.
         packet.emit(hdr.ethernet);
+// Execute this logic step.
         packet.emit(hdr.ipv4);
+// Execute this logic step.
         packet.emit(hdr.icmp);
+// Execute this logic step.
         packet.emit(hdr.udp);
+// Execute this logic step.
         packet.emit(hdr.tcp);
 
     }
@@ -1365,11 +1662,19 @@ control MyDeparser(packet_out packet, in headers hdr) {
 ***********************  S W I T C H  *******************************
 *************************************************************************/
 
+// Execute this logic step.
 V1Switch(
+// Execute this logic step.
 MyParser(),
+// Execute this logic step.
 MyVerifyChecksum(),
+// Execute this logic step.
 MyIngress(),
+// Execute this logic step.
 MyEgress(),
+// Execute this logic step.
 MyComputeChecksum(),
+// Call `MyDeparser` for this processing step.
 MyDeparser()
+// Execute this logic step.
 ) main;

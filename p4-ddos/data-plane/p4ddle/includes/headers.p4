@@ -53,10 +53,8 @@ struct headers {
     icmp_t     icmp;
 }
 
-// ==================== LUCID ========================
 
 struct metadata {
-   // features
    bit<48> ingress_timestamp;
    bit<16> packet_length;
    bit<16> ip_flags;

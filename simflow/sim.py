@@ -103,7 +103,7 @@ class StoringAlgorithm:
 
 
 class BloomFilter(StoringAlgorithm):
-    def __init__(self, packets, bloomSize, sampling, flowSize, maxFlows):
+    def __init__(self, packets, bloomSize, sampling, flowSize, maxFlows, num_hashes=4):
         super().__init__()
         self.name = "BloomFilter"
         self.packets = packets
@@ -111,15 +111,27 @@ class BloomFilter(StoringAlgorithm):
         self.sampling = sampling
         self.flowSize = flowSize
         self.maxFlows = maxFlows
-        self.filename = "bloom-%dp-%df-%db-%ds-%dh"%(packets,maxFlows,bloomSize,sampling,flowSize)
-    
+        self.num_hashes = max(2, min(4, int(num_hashes)))
+        self.filename = "bloom-%dp-%df-%db-%ds-%dh-%dH" % (
+            packets, maxFlows, bloomSize, sampling, flowSize, self.num_hashes)
+
     def getStatString(self):
-        return "%d Packets - %d Bloom Size - %d Sampling - %d Flow Size - %d Max Flows"%(self.packets, self.bloomSize, self.sampling, self.flowSize, self.maxFlows)
+        return "%d Packets - %d Bloom Size - %d Sampling - %d Flow Size - %d Max Flows - %d Hashes" % (
+            self.packets, self.bloomSize, self.sampling, self.flowSize, self.maxFlows, self.num_hashes)
+
+    @staticmethod
+    def _bloom_indices(packet, bloom_size, num_hashes):
+        all_idx = [
+            zlib.crc32(packet[0]) % bloom_size,
+            zlib.crc32(packet[1]) % bloom_size,
+            zlib.crc32(packet[0][:-1]) % bloom_size,
+            zlib.crc32(packet[1][:-1]) % bloom_size,
+        ]
+        return all_idx[:num_hashes]
 
     def run(self, packets, flows):
 
         MEMORY_BLOOM = [ (0,0) for i in range(0,self.packets) ]
-        MEMORY_BLOOM_INDEX = [ 0 for i in range(0,self.bloomSize) ]
         MEMORY_BLOOM_INDEX = [ 0 for i in range(0,self.bloomSize) ]
         MEMORY_BLOOM_COUNT = 0
         BLOOM_COLLISIONS_PACKETS = 0
@@ -131,17 +143,11 @@ class BloomFilter(StoringAlgorithm):
 
             if index % self.sampling == 0:
 
-                fwd_flow_h = zlib.crc32(packet[0]) % self.bloomSize
-                bwd_flow_h = zlib.crc32(packet[1]) % self.bloomSize
-                fwd_flow_hash_r = zlib.crc32(packet[0][:-1]) % self.bloomSize
-                bwd_flow_hash_r = zlib.crc32(packet[1][:-1]) % self.bloomSize
+                idxs = self._bloom_indices(packet, self.bloomSize, self.num_hashes)
+                for i in idxs:
+                    MEMORY_BLOOM_INDEX[i] += 1
 
-                MEMORY_BLOOM_INDEX[fwd_flow_h] += 1
-                MEMORY_BLOOM_INDEX[bwd_flow_h] += 1
-                MEMORY_BLOOM_INDEX[fwd_flow_hash_r] += 1
-                MEMORY_BLOOM_INDEX[bwd_flow_hash_r] += 1
-                
-                if min(MEMORY_BLOOM_INDEX[fwd_flow_h], MEMORY_BLOOM_INDEX[bwd_flow_h],MEMORY_BLOOM_INDEX[fwd_flow_hash_r], MEMORY_BLOOM_INDEX[bwd_flow_hash_r]) <= self.flowSize:
+                if min(MEMORY_BLOOM_INDEX[i] for i in idxs) <= self.flowSize:
                     MEMORY_BLOOM[MEMORY_BLOOM_COUNT%self.packets] = (packet[0],packet[1])
                     BLOOM_COLLECTED_FLOWS.append((packet[0],packet[1]))
                     MEMORY_BLOOM_COUNT += 1
@@ -156,14 +162,90 @@ class BloomFilter(StoringAlgorithm):
         df_1 = pd.DataFrame(flows, columns=["flow","max_packets","total_packets"])
         df_2 = pd.DataFrame(elements, columns=["flow","packets"])
         df = pd.merge(df_1,df_2, on="flow", how="left")
-        df["packets"].fillna(0, inplace=True)
+        df["packets"] = df["packets"].fillna(0)
 
         try:
             df['quality'] = df.apply(lambda x: x["packets"]/x["max_packets"], axis=1)
-        except:
+        except Exception:
             print(df[df.max_packets < 1])
 
         self.stats.loc[len(self.stats.index)] = [len(packets),len(flows),size,df['quality'].mean(),df['packets'].mean(),df["max_packets"].mean(),df["total_packets"].mean(),len(set(BLOOM_IGNORED_FLOWS) - set(BLOOM_COLLECTED_FLOWS)),len(set(BLOOM_COLLECTED_FLOWS) - set(MEMORY_BLOOM))]
+
+
+class CountMinSketch(StoringAlgorithm):
+    """
+    Count–Min Sketch: frequency sketch with guaranteed error bounds for heavy flows.
+    Same decision rule as Bloom (keep if min row estimate <= flowSize after update).
+    Memory: width * depth integer counters (match Bloom cell budget for fair comparison).
+    """
+
+    def __init__(self, packets, width, depth, sampling, flowSize, maxFlows):
+        super().__init__()
+        self.name = "CountMinSketch"
+        self.packets = packets
+        self.width = int(width)
+        self.depth = int(depth)
+        self.sampling = sampling
+        self.flowSize = flowSize
+        self.maxFlows = maxFlows
+        self.filename = "cms-%dp-%df-%dw-%dd-%ds-%dh" % (
+            packets, maxFlows, self.width, self.depth, sampling, flowSize)
+
+    def getStatString(self):
+        return "%d Packets - %d x %d CMS - %d Sampling - %d Flow Size - %d Max Flows" % (
+            self.packets, self.width, self.depth, self.sampling, self.flowSize, self.maxFlows)
+
+    @staticmethod
+    def _flow_key(packet):
+        return packet[0]
+
+    def _row_col(self, key, row):
+        h = zlib.crc32(key + bytes([row, 0xAB])) % self.width
+        return row, h
+
+    def run(self, packets, flows):
+        table = [[0 for _ in range(self.width)] for _ in range(self.depth)]
+        MEMORY = [(0, 0) for _ in range(self.packets)]
+        mem_count = 0
+        collected_flows = []
+        ignored_flows = []
+        collisions_ring = 0
+
+        for index, packet in enumerate(packets):
+            if index % self.sampling != 0:
+                continue
+            key = self._flow_key(packet)
+            positions = [self._row_col(key, row) for row in range(self.depth)]
+            for r, c in positions:
+                table[r][c] += 1
+            est = min(table[r][c] for r, c in positions)
+            if est <= self.flowSize:
+                MEMORY[mem_count % self.packets] = (packet[0], packet[1])
+                collected_flows.append((packet[0], packet[1]))
+                mem_count += 1
+                if mem_count >= self.packets:
+                    collisions_ring += 1
+            else:
+                ignored_flows.append((packet[0], packet[1]))
+
+        size, elements = self.flows_in_memory(MEMORY)
+
+        df_1 = pd.DataFrame(flows, columns=["flow", "max_packets", "total_packets"])
+        df_2 = pd.DataFrame(elements, columns=["flow", "packets"])
+        df = pd.merge(df_1, df_2, on="flow", how="left")
+        df["packets"] = df["packets"].fillna(0)
+
+        try:
+            df["quality"] = df.apply(lambda x: x["packets"] / x["max_packets"], axis=1)
+        except Exception:
+            print(df[df.max_packets < 1])
+
+        self.stats.loc[len(self.stats.index)] = [
+            len(packets), len(flows), size, df["quality"].mean(), df["packets"].mean(),
+            df["max_packets"].mean(), df["total_packets"].mean(),
+            len(set(ignored_flows) - set(collected_flows)),
+            len(set(collected_flows) - set(MEMORY)),
+        ]
 
 
 class PacketBased(StoringAlgorithm):
@@ -200,27 +282,27 @@ class PacketBased(StoringAlgorithm):
         df_1 = pd.DataFrame(flows, columns=["flow","max_packets","total_packets"])
         df_2 = pd.DataFrame(elements, columns=["flow","packets"])
         df = pd.merge(df_1,df_2, on="flow", how="left")
-        df["packets"].fillna(0, inplace=True)
+        df["packets"] = df["packets"].fillna(0)
 
         df['quality'] = df.apply(lambda x: 1 if x["packets"]/x["max_packets"] > 1 else x["packets"]/x["max_packets"], axis=1)
 
         self.stats.loc[len(self.stats.index)] = [len(packets),len(flows),size,df['quality'].mean(),df['packets'].mean(),df["max_packets"].mean(),df["total_packets"].mean(),0,len(set(PACKET_COLLECTED_FLOWS) - set(MEMORY_PACKET))]
 
-def create_random_flows(numFlows, flowSize):
+def create_random_flows(numFlows_cap, flowSize, proto_weights, min_gen_flows, max_gen_flows):
 
     # ref https://www.sciencedirect.com/science/article/pii/S0140366420320223
 
-    protoValues = [socket.IPPROTO_ICMP,socket.IPPROTO_UDP,socket.IPPROTO_TCP]
-    protoWeights = [3.06,43.09,53.85]
-
-    numGenFlows = random.randint(1,numFlows)
+    protoValues = [socket.IPPROTO_ICMP, socket.IPPROTO_UDP, socket.IPPROTO_TCP]
+    upper = min(max_gen_flows, numFlows_cap)
+    lower = min(min_gen_flows, upper)
+    numGenFlows = random.randint(lower, upper)
     flows = list()
     packets = list()
 
     for i in range(0,numGenFlows):
         srcAddr = 2886729728 + random.randint(1,4096)
         dstAddr = 2886729728 + random.randint(1,4096)
-        proto = random.choices(protoValues, protoWeights)[0]
+        proto = random.choices(protoValues, proto_weights)[0]
         if proto == socket.IPPROTO_ICMP:
             srcPort = 0
             dstPort = 0
@@ -246,9 +328,25 @@ def main():
         cwd = os.path.dirname(__file__)
         config.read(cwd+"/sim.ini")
 
-        random.seed(config.getint("DEFAULT", "RandomSeed", fallback=None))
-        np.random.seed(seed=config.getint("DEFAULT", "RandomSeed", fallback=None))
+        rs = config.get("DEFAULT", "RandomSeed", fallback="").strip()
+        if rs:
+            s = int(rs)
+            random.seed(s)
+            np.random.seed(seed=s)
+
         scenarioConfig = config["Scenario"]
+
+        pw = re.split(", |,", scenarioConfig.get("ProtoWeights", fallback="3.06,43.09,53.85"))
+        proto_weights = [float(x) for x in pw]
+        if len(proto_weights) != 3:
+            raise ValueError("ProtoWeights must list exactly three weights: ICMP, UDP, TCP")
+
+        flow_caps = [int(x) for x in re.split(", |,", scenarioConfig.get("Flows"))]
+        max_flow_cap = max(flow_caps)
+        min_gen = scenarioConfig.getint("MinGenFlows", fallback=1)
+        max_gen = scenarioConfig.getint("MaxGenFlows", fallback=max_flow_cap)
+
+        bloom_hashes_default = config.getint("Algorithm.BloomFilter", "NumBloomHashes", fallback=4)
 
         algorithms = list()
         for storingAlgorithm in re.split(", |,", scenarioConfig.get("StoringAlgorithms")):
@@ -260,14 +358,31 @@ def main():
                                 algorithms.append(PacketBased(int(memorySize),int(samplingRate), int(flowSize), int(flows)))
                             elif storingAlgorithm == "BloomFilter":
                                     for bloomFilterSize in re.split(", |,", config.get("Algorithm.BloomFilter", "BloomFilterSizes")):
-                                        algorithms.append(BloomFilter(int(memorySize), int(bloomFilterSize), int(samplingRate), int(flowSize), int(flows)))
+                                        algorithms.append(BloomFilter(
+                                            int(memorySize), int(bloomFilterSize), int(samplingRate), int(flowSize), int(flows),
+                                            num_hashes=bloom_hashes_default))
+                            elif storingAlgorithm == "CountMinSketch":
+                                cms_section = "Algorithm.CountMinSketch"
+                                cms_w_default = "512"
+                                cms_d_default = "4"
+                                if config.has_section(cms_section):
+                                    cms_w_default = config.get(cms_section, "Widths", fallback=cms_w_default)
+                                    cms_d_default = config.get(cms_section, "Depths", fallback=cms_d_default)
+                                for cms_w in re.split(", |,", cms_w_default):
+                                    for cms_d in re.split(", |,", cms_d_default):
+                                        algorithms.append(CountMinSketch(
+                                            int(memorySize), int(cms_w), int(cms_d), int(samplingRate), int(flowSize), int(flows)))
 
         for round in range(0,scenarioConfig.getint("NumberOfRounds")):
             for alg in algorithms:
                 print("Running: Round %d - Alg %s - %s" % (round, alg, alg.getStatString()))
 
-                flows, packets = create_random_flows(scenarioConfig.getint("Flows"),flowSize=alg.flowSize)
-                
+                flows, packets = create_random_flows(
+                    alg.maxFlows, flowSize=alg.flowSize,
+                    proto_weights=proto_weights,
+                    min_gen_flows=min_gen,
+                    max_gen_flows=max_gen)
+
                 alg.run(packets,flows)
 
         logFolder = cwd + "/" + config.get("DEFAULT", "LogFolder")

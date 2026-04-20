@@ -1,0 +1,6 @@
+Running: Round 0 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 10 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 1 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 10 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 2 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 10 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 3 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 10 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 4 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 10 Flow Size - 8192 Max Flows - 4 Hashes
+Saving Log: BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 10 Flow Size - 8192 Max Flows - 4 Hashes

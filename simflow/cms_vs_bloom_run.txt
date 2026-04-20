@@ -1,0 +1,12 @@
+Running: Round 0 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 0 - Alg CountMinSketch - 16384 Packets - 512 x 4 CMS - 1 Sampling - 4 Flow Size - 8192 Max Flows
+Running: Round 1 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 1 - Alg CountMinSketch - 16384 Packets - 512 x 4 CMS - 1 Sampling - 4 Flow Size - 8192 Max Flows
+Running: Round 2 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 2 - Alg CountMinSketch - 16384 Packets - 512 x 4 CMS - 1 Sampling - 4 Flow Size - 8192 Max Flows
+Running: Round 3 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 3 - Alg CountMinSketch - 16384 Packets - 512 x 4 CMS - 1 Sampling - 4 Flow Size - 8192 Max Flows
+Running: Round 4 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 4 - Alg CountMinSketch - 16384 Packets - 512 x 4 CMS - 1 Sampling - 4 Flow Size - 8192 Max Flows
+Saving Log: BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Saving Log: CountMinSketch - 16384 Packets - 512 x 4 CMS - 1 Sampling - 4 Flow Size - 8192 Max Flows

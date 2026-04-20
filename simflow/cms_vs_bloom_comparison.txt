@@ -1,0 +1,14 @@
+Bloom filter vs Count–Min Sketch (same RandomSeed=12345, 5 rounds, CIC-DDoS2019-style ProtoWeights, MinGen/MaxGen, p=4)
+Memory budget: Bloom m=2048 cells; CMS width=512 depth=4 => 2048 counters.
+
+Files:
+  logs/bloom-16384p-8192f-2048b-1s-4h-4H.csv
+  logs/cms-16384p-8192f-512w-4d-1s-4h.csv
+
+Mean over 5 rounds:
+  Bloom:  avg quality 0.366, identified flows 2123, collisions 2998
+  CMS:    avg quality 0.185, identified flows 1205, collisions 4011
+
+On this simulator and these parameters, the counting Bloom filter achieved higher average quality and more identified flows than the Count–Min Sketch. CMS is not universally “better”—it offers different error guarantees for frequency estimates; tuning width/depth or the accept rule would be needed to beat Bloom here.
+
+Config used: sim_compare.ini (copy to sim.ini to reproduce).

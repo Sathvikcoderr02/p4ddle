@@ -1,0 +1,82 @@
+/Users/srinivasdundigalla/Desktop/endgame/ns/p4ddle/simflow/sim.py:165: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.
+The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.
+
+For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.
+
+
+  df["packets"].fillna(0, inplace=True)
+/Users/srinivasdundigalla/Desktop/endgame/ns/p4ddle/simflow/sim.py:165: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.
+The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.
+
+For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.
+
+
+  df["packets"].fillna(0, inplace=True)
+/Users/srinivasdundigalla/Desktop/endgame/ns/p4ddle/simflow/sim.py:165: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.
+The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.
+
+For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.
+
+
+  df["packets"].fillna(0, inplace=True)
+/Users/srinivasdundigalla/Desktop/endgame/ns/p4ddle/simflow/sim.py:165: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.
+The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.
+
+For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.
+
+
+  df["packets"].fillna(0, inplace=True)
+/Users/srinivasdundigalla/Desktop/endgame/ns/p4ddle/simflow/sim.py:165: FutureWarning: A value is trying to be set on a copy of a DataFrame or Series through chained assignment using an inplace method.
+The behavior will change in pandas 3.0. This inplace method will never work because the intermediate object on which we are setting values always behaves as a copy.
+
+For example, when doing 'df[col].method(value, inplace=True)', try using 'df.method({col: value}, inplace=True)' or df[col] = df[col].method(value) instead, to perform the operation inplace on the original object.
+
+
+  df["packets"].fillna(0, inplace=True)
+Running: Round 0 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 1 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 2 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 3 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Running: Round 4 - Alg BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+Saving Log: BloomFilter - 16384 Packets - 2048 Bloom Size - 1 Sampling - 4 Flow Size - 8192 Max Flows - 4 Hashes
+
+================================================================================
+INTERPRETATION (5 rounds, new sim.ini parameters)
+================================================================================
+
+New parameters added:
+  (1) ProtoWeights     — ICMP, UDP, TCP sampling weights (traffic mix).
+  (3) NumBloomHashes   — use 2–4 CRC32-based Bloom indices (fewer → weaker filter).
+  (5) MinGenFlows / MaxGenFlows — synthetic flow count per round (capped by
+      each algorithm’s Flows cap, here 8192).
+
+Console lines: one "Running: Round k ..." per round per algorithm configuration.
+With a single BloomFilter setup, you see Rounds 0–4 (5 rounds), then one
+"Saving Log" when CSV logs are written.
+
+CSV output file (this run):
+  logs/bloom-16384p-8192f-2048b-1s-4h-4H.csv
+  (suffix -4H = NumBloomHashes 4)
+
+Each CSV row = aggregate metrics after THAT round (appended in order):
+  num_packets      total packets processed in the round
+  num_flows        ground-truth flows generated
+  identified_flows distinct flows present in the memory ring after processing
+  quality          mean packets_captured/max_packets over flows (higher = better recall)
+  packets          mean packets stored per identified flow
+  limit_packets    mean per-flow packet cap used in simulation
+  total_packets    mean true packet count per flow in the workload
+  collisions       Bloom “ignored” flow estimate (see sim.py)
+  discarded        flows collected but overwritten out of ring
+
+Raw CSV (5 data rows = 5 rounds):
+--------------------------------------------------------------------------------
+num_packets,num_flows,identified_flows,quality,packets,limit_packets,total_packets,collisions,discarded
+193155.0,2007.0,1704.0,0.7492941371865138,1.6392625809666168,2.1763826606875933,96.24065769805681,303.0,0.0
+317304.0,6559.0,2289.0,0.2065355491182599,0.5778319865833206,2.205214209483153,48.37688672053667,4270.0,0.0
+240904.0,4670.0,2216.0,0.3160421127765881,0.8137044967880086,2.197644539614561,51.58543897216274,2454.0,0.0
+159302.0,2388.0,1906.0,0.6845686767169179,1.4715242881072026,2.1222780569514237,66.70938023450586,482.0,0.0
+459834.0,4988.0,2211.0,0.2954925153702218,0.758019246190858,2.1906575781876505,92.18805132317563,2777.0,0.0
+--------------------------------------------------------------------------------
+Values change each round because MinGenFlows/MaxGenFlows draw a random number
+of flows and packet counts follow the campus-derived TCP/UDP/ICMP distributions.
